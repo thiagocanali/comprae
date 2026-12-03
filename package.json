@@ -12,13 +12,13 @@
     "typecheck": "nuxt typecheck"
   },
   "dependencies": {
-    "nuxt": "^4.2.0",
+    "nuxt": "4.2.0",
     "vue": "^3.5.0",
     "vue-router": "^4.5.0"
   },
   "devDependencies": {
     "@nuxtjs/tailwindcss": "^6.14.0",
-    "vitest": "^4.0.2",
+    "vitest": "4.0.2",
     "typescript": "^5.8.0",
     "vue-tsc": "^3.1.0"
   }
