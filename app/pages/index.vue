@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { formatBRL, totalInCents, type CartItem } from '../../shared/money'
+import { formatBRL, totalInCents, type CartItem } from '#shared/money'
 
 const budget = ref(100000)
 const name = ref('')
