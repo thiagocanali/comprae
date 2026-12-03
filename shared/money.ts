@@ -17,6 +17,24 @@ export function totalInCents(items: readonly CartItem[]): number {
     return next
   }, 0)
 }
+export function parseAmountInCents(value: string): number | null {
+  const match = /^(\d+)(?:[.,](\d{1,2}))?$/.exec(value.trim())
+  if (!match) return null
+  const cents = Number(match[1] + (match[2] ?? '').padEnd(2, '0'))
+  return Number.isSafeInteger(cents) ? cents : null
+}
+
+export function formatBudgetInput(cents: number): string {
+  const digits = String(cents).padStart(3, '0')
+  return digits.slice(0, -2) + '.' + digits.slice(-2)
+}
+
+const currency = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' })
+
 export function formatBRL(cents: number): string {
-  return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(cents / 100)
+  const [whole, fraction] = formatBudgetInput(Math.abs(cents)).split('.') as [string, string]
+  const amount = cents < 0 ? -Number(whole) : Number(whole)
+  return currency.formatToParts(amount)
+    .map(part => part.type === 'fraction' ? fraction : part.value)
+    .join('')
 }
