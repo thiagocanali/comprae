@@ -65,7 +65,7 @@ function changeQuantity(id: string, delta: number) {
     </header>
 
     <main class="mx-auto max-w-6xl px-5 py-10">
-      <div class="grid lg:grid-cols-2 gap-8 items-start">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
         <section class="space-y-5">
           <div class="inline-flex rounded-full bg-emerald-100 text-emerald-900 px-4 py-2 text-sm font-medium">Seu orçamento, sob controle</div>
           <h1 class="text-4xl sm:text-5xl font-extrabold tracking-tight leading-tight">Chegue ao caixa sabendo <span class="text-[#16845b]">quanto vai pagar.</span></h1>
@@ -92,8 +92,8 @@ function changeQuantity(id: string, delta: number) {
           <p v-if="budgetNotice" role="alert" class="text-red-700 text-sm">{{ budgetNotice }}</p>
           <div class="rounded-2xl bg-[#0d5c40] text-white p-5">
             <div class="grid grid-cols-2 gap-4">
-              <div><p class="text-sm text-emerald-100">No carrinho</p><p class="font-extrabold text-2xl">{{ formatBRL(spent) }}</p></div>
-              <div><p class="text-sm text-emerald-100">Saldo restante</p><p class="font-extrabold text-2xl" :class="{ 'text-amber-300': left < 0 }">{{ formatBRL(left) }}</p></div>
+              <div><p class="text-sm text-emerald-100">No carrinho</p><p class="font-extrabold text-2xl [overflow-wrap:anywhere]">{{ formatBRL(spent) }}</p></div>
+              <div><p class="text-sm text-emerald-100">Saldo restante</p><p class="font-extrabold text-2xl [overflow-wrap:anywhere]" :class="{ 'text-amber-300': left < 0 }">{{ formatBRL(left) }}</p></div>
             </div>
             <div class="h-2 rounded-full bg-emerald-900 mt-5 overflow-hidden"><div class="h-full rounded-full bg-emerald-300" :style="{ width: percent + '%' }" /></div>
             <p class="text-xs mt-2 text-emerald-100">{{ percent.toFixed(1) }}% do orçamento utilizado</p>
@@ -103,11 +103,11 @@ function changeQuantity(id: string, delta: number) {
           <ul v-else class="divide-y divide-slate-100">
             <li v-for="item in items" :key="item.id" class="py-3 flex gap-2 items-center">
               <input v-model="item.selected" type="checkbox" :aria-label="'No carrinho: ' + item.name" class="accent-emerald-700 size-5">
-              <div class="flex-1 min-w-0"><p class="font-medium truncate">{{ item.name }}</p><p class="text-xs text-slate-500">{{ formatBRL(item.unitPriceCents) }} / un.</p></div>
+              <div class="flex-1 min-w-0"><p class="font-medium truncate">{{ item.name }}</p><p class="text-xs text-slate-500 [overflow-wrap:anywhere]">{{ formatBRL(item.unitPriceCents) }} / un.</p></div>
               <button type="button" class="px-2 rounded border" :aria-label="'Diminuir ' + item.name" @click="changeQuantity(item.id, -1)">−</button>
               <span class="text-sm w-5 text-center">{{ item.quantity }}</span>
               <button type="button" class="px-2 rounded border" :aria-label="'Aumentar ' + item.name" @click="changeQuantity(item.id, 1)">+</button>
-              <strong class="text-sm w-24 text-right">{{ formatBRL(item.unitPriceCents * item.quantity) }}</strong>
+              <strong class="text-sm w-24 min-w-0 text-right [overflow-wrap:anywhere]">{{ formatBRL(item.unitPriceCents * item.quantity) }}</strong>
               <button type="button" class="text-red-700 px-1" :aria-label="'Remover ' + item.name" @click="removeItem(item.id)">×</button>
             </li>
           </ul>
@@ -121,7 +121,7 @@ function changeQuantity(id: string, delta: number) {
             <p v-if="notice" role="alert" class="text-red-700 text-sm">{{ notice }}</p>
             <button type="submit" class="w-full rounded-xl bg-[#16845b] text-white font-bold px-4 py-3 hover:bg-[#0d5c40]">+ Adicionar ao carrinho</button>
           </form>
-          <div class="flex justify-between border-t pt-4 text-sm"><span>Lista completa estimada</span><strong>{{ formatBRL(planned) }}</strong></div>
+          <div class="flex justify-between gap-2 border-t pt-4 text-sm"><span>Lista completa estimada</span><strong class="min-w-0 text-right [overflow-wrap:anywhere]">{{ formatBRL(planned) }}</strong></div>
         </section>
       </div>
     </main>
