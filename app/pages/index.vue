@@ -20,6 +20,16 @@ function addItem() {
     return
   }
   const cents = Math.round(Number(price) * 100)
+  if (!Number.isSafeInteger(cents) || !Number.isSafeInteger(quantity.value)) {
+    notice.value = 'Valor ou quantidade fora do limite permitido.'
+    return
+  }
+  try {
+    totalInCents([...items.value, { id: 'preview', name: name.value.trim(), unitPriceCents: cents, quantity: quantity.value, selected: true }])
+  } catch {
+    notice.value = 'O total ultrapassa o limite permitido.'
+    return
+  }
   items.value.push({ id: crypto.randomUUID(), name: name.value.trim(), unitPriceCents: cents, quantity: quantity.value, selected: true })
   name.value = ''
   unitPrice.value = ''
@@ -28,7 +38,15 @@ function addItem() {
 }
 function removeItem(id: string) { items.value = items.value.filter(item => item.id !== id) }
 function changeQuantity(id: string, delta: number) {
-  items.value = items.value.map(item => item.id === id ? { ...item, quantity: Math.max(1, item.quantity + delta) } : item)
+  const candidate = items.value.map(item => item.id === id ? { ...item, quantity: Math.max(1, item.quantity + delta) } : item)
+  if (candidate.some(item => !Number.isSafeInteger(item.quantity))) return
+  try {
+    totalInCents(candidate)
+    items.value = candidate
+    notice.value = ''
+  } catch {
+    notice.value = 'O total ultrapassa o limite permitido.'
+  }
 }
 </script>
 
