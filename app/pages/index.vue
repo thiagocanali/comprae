@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { formatBRL, totalInCents, type CartItem } from '#shared/money'
+import { formatBRL, formatBudgetInput, parseAmountInCents, totalInCents, type CartItem } from '#shared/money'
 
 const budget = ref(100000)
 const name = ref('')
@@ -12,14 +12,28 @@ const planned = computed(() => totalInCents(items.value))
 const left = computed(() => budget.value - spent.value)
 const percent = computed(() => budget.value > 0 ? Math.min(100, spent.value / budget.value * 100) : 0)
 const notice = ref('')
+const budgetNotice = ref('')
+
+function updateBudget(event: Event) {
+  const input = event.target as HTMLInputElement
+  const cents = parseAmountInCents(input.value)
+  budgetNotice.value = cents === null ? 'Informe um orçamento válido dentro do limite permitido.' : ''
+  if (cents !== null) budget.value = cents
+  input.value = formatBudgetInput(budget.value)
+}
 
 function addItem() {
-  const price = unitPrice.value.trim().replace(',', '.')
-  if (!name.value.trim() || !/^\d+(?:\.\d{1,2})?$/.test(price) || !Number.isInteger(quantity.value) || quantity.value <= 0) {
+  const cents = parseAmountInCents(unitPrice.value)
+  if (!name.value.trim() || cents === null || !Number.isSafeInteger(quantity.value) || quantity.value <= 0) {
     notice.value = 'Informe nome, preço válido e quantidade positiva.'
     return
   }
-  const cents = Math.round(Number(price) * 100)
+  try {
+    totalInCents([...items.value, { id: 'preview', name: name.value.trim(), unitPriceCents: cents, quantity: quantity.value, selected: true }])
+  } catch {
+    notice.value = 'O total ultrapassa o limite permitido.'
+    return
+  }
   items.value.push({ id: crypto.randomUUID(), name: name.value.trim(), unitPriceCents: cents, quantity: quantity.value, selected: true })
   name.value = ''
   unitPrice.value = ''
@@ -28,7 +42,15 @@ function addItem() {
 }
 function removeItem(id: string) { items.value = items.value.filter(item => item.id !== id) }
 function changeQuantity(id: string, delta: number) {
-  items.value = items.value.map(item => item.id === id ? { ...item, quantity: Math.max(1, item.quantity + delta) } : item)
+  const candidate = items.value.map(item => item.id === id ? { ...item, quantity: Math.max(1, item.quantity + delta) } : item)
+  if (candidate.some(item => !Number.isSafeInteger(item.quantity))) return
+  try {
+    totalInCents(candidate)
+    items.value = candidate
+    notice.value = ''
+  } catch {
+    notice.value = 'O total ultrapassa o limite permitido.'
+  }
 }
 </script>
 
@@ -66,7 +88,8 @@ function changeQuantity(id: string, delta: number) {
             <span class="text-sm rounded-full bg-emerald-50 px-3 py-2">{{ items.filter(i => i.selected).length }} produtos</span>
           </div>
           <label class="block text-sm font-semibold" for="budget">Orçamento da compra (R$)</label>
-          <input id="budget" class="w-full rounded-xl border border-slate-300 px-4 py-3" type="number" min="0" step="0.01" :value="(budget / 100).toFixed(2)" @change="budget = Math.max(0, Math.round(Number(($event.target as HTMLInputElement).value || 0) * 100))">
+          <input id="budget" class="w-full rounded-xl border border-slate-300 px-4 py-3" type="number" min="0" step="0.01" :value="formatBudgetInput(budget)" @change="updateBudget">
+          <p v-if="budgetNotice" role="alert" class="text-red-700 text-sm">{{ budgetNotice }}</p>
           <div class="rounded-2xl bg-[#0d5c40] text-white p-5">
             <div class="grid grid-cols-2 gap-4">
               <div><p class="text-sm text-emerald-100">No carrinho</p><p class="font-extrabold text-2xl">{{ formatBRL(spent) }}</p></div>
